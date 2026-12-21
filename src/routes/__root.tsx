@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import posterUrl from "../assets/el-gallo-poster.jpg";
+import roosterUrl from "../assets/el-gallo-rooster.webp";
 import {
   INSTAGRAM_URL,
   OPENING_HOURS,
@@ -25,19 +26,25 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center px-6 text-ink">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+        <img
+          src={roosterUrl}
+          alt=""
+          width={160}
+          height={160}
+          className="mx-auto h-40 w-40 rounded-full border-2 border-blood"
+        />
+        <p className="mt-8 font-sans text-xs font-semibold uppercase tracking-[0.35em] text-blood">
+          Page not found
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
+        <h1 className="mt-3 font-display text-5xl leading-none">This one flew the coop.</h1>
+        <p className="mt-4 font-sans text-base text-ink/70">
+          The page you&apos;re looking for doesn&apos;t exist or has moved.
+        </p>
+        <div className="mt-8">
+          <Link to="/" className="btn btn-solid">
+            Back to the shop
           </Link>
         </div>
       </div>
@@ -97,15 +104,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Bold, bright, and built to last. Traditional American tattoos by El Gallo. Walk-ins, flash, and custom appointments.",
       },
       { name: "author", content: "El Gallo" },
+      { name: "theme-color", content: "#f5efe2" },
       { property: "og:title", content: "Tattoos By El Gallo — Traditional American Tattooing" },
       {
         property: "og:description",
-        content: "Bold, bright, and built to last. Traditional American tattoos by El Gallo. Walk-ins, flash, and custom appointments.",
+        content:
+          "Bold, bright, and built to last. Traditional American tattoos by El Gallo. Walk-ins, flash, and custom appointments.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Tattoos By El Gallo — Traditional American Tattooing" },
-      { name: "twitter:description", content: "Bold, bright, and built to last. Traditional American tattoos by El Gallo. Walk-ins, flash, and custom appointments." },
+      {
+        name: "twitter:description",
+        content:
+          "Bold, bright, and built to last. Traditional American tattoos by El Gallo. Walk-ins, flash, and custom appointments.",
+      },
       { property: "og:image", content: absoluteUrl(posterUrl) },
       { name: "twitter:image", content: absoluteUrl(posterUrl) },
       { property: "og:site_name", content: SHOP_NAME },
@@ -144,7 +157,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
