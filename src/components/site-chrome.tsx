@@ -40,7 +40,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-blood/70 bg-paper/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b-2 border-blood/70 bg-paper">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
