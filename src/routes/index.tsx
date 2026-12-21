@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import posterUrl from "@/assets/el-gallo-poster.webp";
 import roosterUrl from "@/assets/el-gallo-rooster.webp";
 import { CornerHeart, Divider, Flourish } from "@/components/el-gallo-ornaments";
@@ -15,6 +15,7 @@ import {
   PHONE_E164,
   absoluteUrl,
 } from "@/lib/site";
+import { MAX_PHOTOS, uploadPhoto } from "@/lib/photos";
 import { SEND_FAILED, sendForm } from "@/lib/web3forms";
 
 const TITLE = "Tattoos By El Gallo — Traditional American Tattooing";
@@ -418,6 +419,19 @@ function Booking() {
   const [status, setStatus] = useState<BookingStatus>("idle");
   const [error, setError] = useState("");
   const guard = useFormGuard();
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoNote, setPhotoNote] = useState("");
+
+  function addPhotos(files: FileList | null) {
+    const picked = Array.from(files ?? []).filter((f) => f.type.startsWith("image/"));
+    const room = MAX_PHOTOS - photos.length;
+    setPhotoNote(
+      picked.length > room
+        ? `Only ${MAX_PHOTOS} photos can be attached, so the rest were left out.`
+        : "",
+    );
+    setPhotos([...photos, ...picked.slice(0, room)]);
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -431,6 +445,16 @@ function Booking() {
 
     try {
       if (!guard.looksAutomated(form)) {
+        let links: string[];
+        try {
+          links = await Promise.all(photos.map(uploadPhoto));
+        } catch {
+          setError(
+            "One of your photos couldn't be attached. Remove it and send again, or send the request without photos.",
+          );
+          setStatus("error");
+          return;
+        }
         await sendForm({
           subject: `Tattoo Booking Request — ${name}`,
           fromName: "El Gallo Booking",
@@ -442,10 +466,13 @@ function Booking() {
             Placement: get("placement") || "—",
             "Approx. size": get("size") || "—",
             "Idea / description": get("idea") || "—",
+            ...Object.fromEntries(links.map((url, i) => [`Reference photo ${i + 1}`, url])),
           },
         });
       }
       form.reset();
+      setPhotos([]);
+      setPhotoNote("");
       guard.restart();
       setStatus("success");
     } catch {
@@ -554,6 +581,16 @@ function Booking() {
                 />
               </label>
 
+              <PhotoPicker
+                photos={photos}
+                note={photoNote}
+                onAdd={addPhotos}
+                onRemove={(i) => {
+                  setPhotos(photos.filter((_, n) => n !== i));
+                  setPhotoNote("");
+                }}
+              />
+
               {status === "error" && (
                 <p
                   role="alert"
@@ -568,7 +605,11 @@ function Booking() {
                 disabled={status === "submitting"}
                 className="btn btn-solid mt-7 w-full"
               >
-                {status === "submitting" ? "Sending…" : "Send request"}
+                {status === "submitting"
+                  ? photos.length > 0
+                    ? "Uploading photos…"
+                    : "Sending…"
+                  : "Send request"}
               </button>
               <p className="mt-4 font-sans text-[11px] uppercase tracking-[0.2em] text-ink/55">
                 Deposit required to confirm — you&apos;ll hear back within 48 hours.
@@ -578,6 +619,78 @@ function Booking() {
         </form>
       </div>
     </section>
+  );
+}
+
+/** Up to three reference photos, with thumbnails and a remove button on each. */
+function PhotoPicker({
+  photos,
+  note,
+  onAdd,
+  onRemove,
+}: {
+  photos: File[];
+  note: string;
+  onAdd: (files: FileList | null) => void;
+  onRemove: (index: number) => void;
+}) {
+  const [previews, setPreviews] = useState<string[]>([]);
+  useEffect(() => {
+    const urls = photos.map((f) => URL.createObjectURL(f));
+    setPreviews(urls);
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, [photos]);
+
+  const full = photos.length >= MAX_PHOTOS;
+  return (
+    <div className="mt-5">
+      <FieldLabel>Reference photos</FieldLabel>
+      <p className="mb-3 font-sans text-sm text-ink/65">
+        Show El Gallo what you have in mind. Up to {MAX_PHOTOS} photos.
+      </p>
+      <ul className="grid grid-cols-3 gap-3">
+        {photos.map((file, i) => (
+          <li key={`${file.name}-${file.lastModified}-${i}`} className="relative">
+            <img
+              src={previews[i]}
+              alt={`Reference photo ${i + 1}: ${file.name}`}
+              className="aspect-square w-full border-2 border-ink/80 bg-paper-deep object-cover"
+            />
+            <button
+              type="button"
+              onClick={() => onRemove(i)}
+              aria-label={`Remove reference photo ${i + 1}`}
+              className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-paper bg-blood text-base leading-none text-paper hover:bg-blood-deep"
+            >
+              ×
+            </button>
+          </li>
+        ))}
+        {!full && (
+          <li>
+            <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 border-2 border-dashed border-ink/50 bg-paper-deep text-center font-sans text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/70 transition hover:border-blood hover:text-blood has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-blood">
+              <span aria-hidden="true" className="font-display text-3xl leading-none text-blood">
+                +
+              </span>
+              Add photo
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                onChange={(e) => {
+                  onAdd(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </li>
+        )}
+      </ul>
+      <p aria-live="polite" className="mt-2 min-h-5 font-sans text-sm text-blood">
+        {note}
+      </p>
+    </div>
   );
 }
 

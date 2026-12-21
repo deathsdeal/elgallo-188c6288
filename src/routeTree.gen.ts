@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ApiReferencePhotoRouteImport } from './routes/api/reference-photo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiReferencePhotoRoute = ApiReferencePhotoRouteImport.update({
+  id: '/api/reference-photo',
+  path: '/api/reference-photo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/consent': typeof ConsentRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/reference-photo': typeof ApiReferencePhotoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/consent': typeof ConsentRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/reference-photo': typeof ApiReferencePhotoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/consent': typeof ConsentRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/reference-photo': typeof ApiReferencePhotoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/consent' | '/sitemap.xml'
+  fullPaths: '/' | '/consent' | '/sitemap.xml' | '/api/reference-photo'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/consent' | '/sitemap.xml'
-  id: '__root__' | '/' | '/consent' | '/sitemap.xml'
+  to: '/' | '/consent' | '/sitemap.xml' | '/api/reference-photo'
+  id: '__root__' | '/' | '/consent' | '/sitemap.xml' | '/api/reference-photo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConsentRoute: typeof ConsentRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiReferencePhotoRoute: typeof ApiReferencePhotoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/reference-photo': {
+      id: '/api/reference-photo'
+      path: '/api/reference-photo'
+      fullPath: '/api/reference-photo'
+      preLoaderRoute: typeof ApiReferencePhotoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConsentRoute: ConsentRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiReferencePhotoRoute: ApiReferencePhotoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
