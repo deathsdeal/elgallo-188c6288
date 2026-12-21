@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import posterUrl from "@/assets/el-gallo-poster.jpg";
 import { absoluteUrl } from "@/lib/site";
+import { SITE_VERSION } from "@/lib/version";
 import { SEND_FAILED, sendForm } from "@/lib/web3forms";
 import { Flourish, CornerHeart, Divider } from "@/components/el-gallo-ornaments";
 import { HoneypotField, useFormGuard } from "@/components/form-guard";
@@ -598,6 +599,7 @@ function Footer() {
         <div className="mt-2 font-sans text-[10px] uppercase tracking-[0.25em] text-ink/40">
           © {new Date().getFullYear()} El Gallo Tattoo. Bold will hold.
         </div>
+        <div className="font-sans text-[10px] tracking-[0.2em] text-ink/50">{SITE_VERSION}</div>
       </div>
     </footer>
   );

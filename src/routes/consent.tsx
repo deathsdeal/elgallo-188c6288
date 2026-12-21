@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Divider } from "@/components/el-gallo-ornaments";
 import { HoneypotField, useFormGuard } from "@/components/form-guard";
 import { absoluteUrl } from "@/lib/site";
+import { SITE_VERSION } from "@/lib/version";
 import { SEND_FAILED, sendForm } from "@/lib/web3forms";
 
 /** The acknowledgment boxes, in the order they appear on the form. */
@@ -268,6 +269,9 @@ function ConsentPage() {
             </div>
           </form>
         </div>
+        <p className="mt-8 text-center font-sans text-[10px] tracking-[0.2em] text-ink/50">
+          {SITE_VERSION}
+        </p>
       </div>
     </main>
   );
