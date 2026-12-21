@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import posterUrl from "@/assets/el-gallo-poster.jpg";
 import { absoluteUrl } from "@/lib/site";
+import { SEND_FAILED, sendForm } from "@/lib/web3forms";
 import { Flourish, CornerHeart, Divider } from "@/components/el-gallo-ornaments";
 import { HoneypotField, useFormGuard } from "@/components/form-guard";
 import anubisUrl from "@/assets/portfolio/anubis.jpg";
@@ -386,34 +387,31 @@ function Booking() {
     setStatus("submitting");
     setError("");
     const fd = new FormData(form);
-    const payload = {
-      name: String(fd.get("name") ?? ""),
-      phone: String(fd.get("phone") ?? ""),
-      email: String(fd.get("email") ?? ""),
-      placement: String(fd.get("placement") ?? ""),
-      size: String(fd.get("size") ?? ""),
-      idea: String(fd.get("idea") ?? ""),
-      website: String(fd.get("website") ?? ""),
-      fillMs: guard.fillMs(),
-    };
+    const get = (key: string) => String(fd.get(key) ?? "").trim();
+    const name = get("name");
+    const email = get("email");
 
     try {
-      const res = await fetch("/api/public/booking", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error || "Your form couldn't be sent. Check your connection and try again, or call or text (442) 677-3344.");
-        setStatus("error");
-        return;
+      if (!guard.looksAutomated(form)) {
+        await sendForm({
+          subject: `Tattoo Booking Request — ${name}`,
+          fromName: "El Gallo Booking",
+          replyTo: email.includes("@") ? email : undefined,
+          fields: {
+            Name: name,
+            Phone: get("phone"),
+            Email: email || "—",
+            Placement: get("placement") || "—",
+            "Approx. size": get("size") || "—",
+            "Idea / description": get("idea") || "—",
+          },
+        });
       }
       form.reset();
       guard.restart();
       setStatus("success");
     } catch {
-      setError("Your form couldn't be sent. Check your connection and try again, or call or text (442) 677-3344.");
+      setError(SEND_FAILED);
       setStatus("error");
     }
   }

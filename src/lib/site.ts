@@ -24,5 +24,13 @@ export const OPENING_HOURS = {
  */
 export const SHOP_LOCATION: { town: string; state: string } | null = null;
 
+/**
+ * Web3Forms access key for the booking and consent forms. Web3Forms emails each
+ * submission to the inbox the key was created for. The key is meant to be public.
+ * While it is empty the forms show the call-or-text message instead of sending.
+ * Get a key at https://web3forms.com (enter the inbox address; the key is emailed).
+ */
+export const WEB3FORMS_KEY = "";
+
 /** Turn a site path or bundled asset path into a full URL. */
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).href;
