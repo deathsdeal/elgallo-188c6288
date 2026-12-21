@@ -194,12 +194,6 @@
   .on-ink :focus-visible {
     outline-color: var(--paper);
   }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
 }
 
 @layer components {
@@ -323,6 +317,7 @@
   .marquee {
     display: flex;
     width: max-content;
+    will-change: transform;
   }
 
   .lightbox::backdrop {
@@ -333,12 +328,6 @@
 @keyframes marquee-slide {
   to {
     transform: translateX(-50%);
-  }
-}
-
-@keyframes sunburst-spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 
@@ -365,10 +354,6 @@
     animation-play-state: paused;
   }
 
-  .sunburst {
-    animation: sunburst-spin 160s linear infinite;
-  }
-
   /* Staggered entrance for the hero: set --d on each piece */
   .rise {
     animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -377,15 +362,5 @@
 
   .poster-in {
     animation: poster-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
-  }
-
-  /* Sections ease in as they scroll into view. Browsers without scroll-driven
-     animation support simply show them, so nothing is ever left hidden. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: rise-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 32%;
-    }
   }
 }

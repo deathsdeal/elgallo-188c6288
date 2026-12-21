@@ -201,7 +201,7 @@ function About() {
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeader kicker="The Shop" title="One rooster. One machine." />
         <div className="mt-14 grid grid-cols-1 gap-12 md:grid-cols-12">
-          <div className="reveal md:col-span-7">
+          <div className="md:col-span-7">
             <p className="font-display text-3xl leading-tight md:text-[2.5rem] md:leading-[1.12]">
               Tattoos <span className="italic text-blood">meant to age well</span> — heavy black,
               saturated color, and lines you can still read across the room in thirty years.
@@ -215,7 +215,7 @@ function About() {
               If you have an idea, bring it. If you don&apos;t, the flash wall has plenty.
             </p>
           </div>
-          <ul className="reveal grid grid-cols-1 content-start gap-3 md:col-span-5">
+          <ul className="grid grid-cols-1 content-start gap-3 md:col-span-5">
             {shopPoints.map((t, i) => (
               <li
                 key={t}
@@ -259,7 +259,7 @@ function Portfolio() {
           {pieces.map((it, i) => (
             <li
               key={it.src}
-              className={`reveal ${it.featured ? "col-span-2 row-span-2" : ""} ${
+              className={`${it.featured ? "col-span-2 row-span-2" : ""} ${
                 it.featured && i > 0 ? "md:col-start-3" : ""
               }`}
             >
@@ -309,7 +309,7 @@ function Flash() {
           {flashTiers.map((tier) => (
             <div
               key={tier.title}
-              className="reveal group relative flex flex-col border-2 border-ink bg-paper-deep p-8 shadow-[6px_8px_0_0_var(--blood)] transition duration-200 hover:-translate-y-1 hover:shadow-[10px_12px_0_0_var(--blood)]"
+              className="group relative flex flex-col border-2 border-ink bg-paper-deep p-8 shadow-[6px_8px_0_0_var(--blood)] transition duration-200 hover:-translate-y-1 hover:shadow-[10px_12px_0_0_var(--blood)]"
             >
               <CornerHeart className="absolute right-4 top-4 h-3 w-3 text-blood/50" />
               <div className="font-sans text-xs font-semibold uppercase tracking-[0.25em] text-ink/60">
@@ -352,7 +352,7 @@ function Process() {
         <SectionHeader kicker="How it works" title="From idea to ink." />
         <ol className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
-            <li key={s.title} className="reveal relative border-t-2 border-ink pt-6">
+            <li key={s.title} className="relative border-t-2 border-ink pt-6">
               <span className="absolute -top-[1.15rem] left-0 bg-paper-deep pr-3 font-display text-3xl leading-none text-blood">
                 {String(i + 1).padStart(2, "0")}
               </span>
@@ -389,7 +389,7 @@ function Faq() {
             className="mt-10 hidden w-44 rounded-full border-2 border-blood md:block"
           />
         </div>
-        <div className="reveal border-t-2 border-ink md:col-span-8">
+        <div className="border-t-2 border-ink md:col-span-8">
           {faqs.map((f) => (
             <details key={f.question} className="group border-b-2 border-ink/15">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-2xl leading-snug transition-colors hover:text-blood [&::-webkit-details-marker]:hidden">
@@ -661,7 +661,7 @@ function ContactRow({
 
 function SectionHeader({ kicker, title }: { kicker: string; title: string }) {
   return (
-    <div className="reveal max-w-4xl">
+    <div className="max-w-4xl">
       <p className="kicker mb-4">{kicker}</p>
       <h2 className="font-display text-5xl leading-[0.95] md:text-7xl">{title}</h2>
     </div>
