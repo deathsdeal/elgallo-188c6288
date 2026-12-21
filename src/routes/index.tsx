@@ -6,6 +6,7 @@ import { CornerHeart, Divider, Flourish } from "@/components/el-gallo-ornaments"
 import { HoneypotField, useFormGuard } from "@/components/form-guard";
 import { Lightbox } from "@/components/lightbox";
 import { HOURS_DISPLAY, MobileActionBar, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { flashDesigns } from "@/content/flash";
 import { pieces } from "@/content/portfolio";
 import { faqs, flashTiers, shopPoints, slogans, steps } from "@/content/shop";
 import {
@@ -301,12 +302,59 @@ function Portfolio() {
   );
 }
 
+/** Put the chosen flash design into the request form's Idea box. */
+function pickFlash(name: string) {
+  const idea = document.querySelector<HTMLTextAreaElement>("#booking textarea[name=idea]");
+  if (!idea) return;
+  const line = `Flash: ${name}`;
+  if (!idea.value.includes(line)) idea.value = idea.value ? `${line}\n${idea.value}` : line;
+}
+
 function Flash() {
   return (
     <section id="flash" className="relative py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeader kicker="Flash" title="Grab one off the wall." />
-        <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+        <p className="mt-6 max-w-2xl font-sans text-base leading-relaxed text-ink/75">
+          Small, bold, and quick: classic designs in black and red that suit a walk-in. Pick one and
+          it goes straight onto your request.
+        </p>
+        <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+          {flashDesigns.map((f, i) => (
+            <li key={f.name}>
+              <a
+                href="#booking"
+                onClick={() => pickFlash(f.name)}
+                aria-label={`Request the ${f.name} flash design`}
+                className="group relative flex h-full flex-col border-2 border-ink bg-paper transition duration-200 hover:-translate-y-1 hover:shadow-[6px_8px_0_0_var(--blood)]"
+              >
+                <span className="absolute left-3 top-2 font-sans text-[10px] font-semibold uppercase tracking-[0.25em] text-ink/45">
+                  № {String(i + 1).padStart(2, "0")}
+                </span>
+                <img
+                  src={f.src}
+                  alt={`${f.name} flash design`}
+                  width={200}
+                  height={200}
+                  loading="lazy"
+                  className="mx-auto aspect-square w-full max-w-[13rem] p-6 transition-transform duration-300 group-hover:scale-105"
+                />
+                <span className="mt-auto flex flex-col gap-0.5 border-t-2 border-ink px-3 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+                  <span className="font-display text-lg leading-tight">{f.name}</span>
+                  <span className="shrink-0 font-sans text-[10px] uppercase tracking-[0.2em] text-ink/60 group-hover:hidden">
+                    {f.note}
+                  </span>
+                  <span className="hidden shrink-0 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-blood group-hover:inline">
+                    Pick this →
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <h3 className="mt-20 font-display text-3xl md:text-4xl">Flash pricing</h3>
+        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
           {flashTiers.map((tier) => (
             <div
               key={tier.title}
@@ -317,7 +365,7 @@ function Flash() {
                 {tier.size}
               </div>
               <div className="mt-2 flex items-baseline justify-between gap-4">
-                <h3 className="font-display text-4xl">{tier.title}</h3>
+                <h4 className="font-display text-4xl">{tier.title}</h4>
                 <span className="font-display text-4xl text-blood">{tier.price}</span>
               </div>
               <Divider className="my-6 text-blood/60" />
