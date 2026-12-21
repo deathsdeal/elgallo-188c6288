@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Divider } from "@/components/el-gallo-ornaments";
+import { HoneypotField, useFormGuard } from "@/components/form-guard";
+import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/consent")({
   head: () => ({
@@ -16,7 +18,9 @@ export const Route = createFileRoute("/consent")({
         property: "og:description",
         content: "Sign the tattoo consent and release form before your appointment with El Gallo.",
       },
+      { property: "og:url", content: absoluteUrl("/consent") },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/consent") }],
   }),
   component: ConsentPage,
 });
@@ -27,7 +31,17 @@ function ConsentPage() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string>("");
 
-  const today = new Date().toISOString().slice(0, 10);
+  const guard = useFormGuard();
+
+  // Today's date in the visitor's own time zone. Set in the browser, because the
+  // page is first rendered on a server running in UTC, which is a day ahead every
+  // evening in the US.
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    setToday(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,6 +67,7 @@ function ConsentPage() {
     ackKeys.forEach((k) => {
       payload[k] = fd.get(k) === "on";
     });
+    payload.fillMs = guard.fillMs();
 
     try {
       const res = await fetch("/api/public/consent", {
@@ -60,16 +75,16 @@ function ConsentPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error || "Submission failed. Please try again.");
+        setError(data.error || "Your form couldn't be sent. Check your connection and try again, or call or text (442) 677-3344.");
         setStatus("error");
         return;
       }
       setStatus("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
-      setError("Network error. Please try again.");
+      setError("Your form couldn't be sent. Check your connection and try again, or call or text (442) 677-3344.");
       setStatus("error");
     }
   }
@@ -125,7 +140,8 @@ function ConsentPage() {
             </p>
           </div>
 
-          <form onSubmit={onSubmit} className="mt-10 space-y-10 font-sans">
+          <form onSubmit={onSubmit} className="relative mt-10 space-y-10 font-sans">
+            <HoneypotField />
             <Section title="Client Information">
               <Field label="Full Legal Name *" name="fullName" required />
               <Row>
@@ -201,7 +217,14 @@ function ConsentPage() {
               </p>
               <Row>
                 <Field label="Typed Signature *" name="signature" required placeholder="Type your full legal name" />
-                <Field label="Date *" name="signedDate" type="date" required defaultValue={today} />
+                <Field
+                  key={today || "date"}
+                  label="Date *"
+                  name="signedDate"
+                  type="date"
+                  required
+                  defaultValue={today}
+                />
               </Row>
             </Section>
 

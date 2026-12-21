@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import posterUrl from "@/assets/el-gallo-poster.jpg";
+import { absoluteUrl } from "@/lib/site";
 import { Flourish, CornerHeart, Divider } from "@/components/el-gallo-ornaments";
+import { HoneypotField, useFormGuard } from "@/components/form-guard";
 import anubisUrl from "@/assets/portfolio/anubis.jpg";
 import kittenUrl from "@/assets/portfolio/kitten.jpg";
 import piece3210Url from "@/assets/portfolio/piece-3210.jpg";
@@ -27,7 +29,9 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Bold, bright, and built to last. Traditional American tattoos by El Gallo. Walk-ins, flash, and custom appointments.",
       },
+      { property: "og:url", content: absoluteUrl("/") },
     ],
+    links: [{ rel: "canonical", href: absoluteUrl("/") }],
   }),
   component: Home,
 });
@@ -287,7 +291,7 @@ function Portfolio() {
         <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
           {items.map((it, i) => (
             <figure
-              key={it.title}
+              key={it.src}
               className="paper-frame group relative aspect-[3/4] overflow-hidden bg-paper"
             >
               <CornerHeart className="absolute -left-[6px] -top-[6px] h-2.5 w-2.5 text-blood" />
@@ -374,6 +378,7 @@ type BookingStatus = "idle" | "submitting" | "success" | "error";
 function Booking() {
   const [status, setStatus] = useState<BookingStatus>("idle");
   const [error, setError] = useState("");
+  const guard = useFormGuard();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -388,6 +393,8 @@ function Booking() {
       placement: String(fd.get("placement") ?? ""),
       size: String(fd.get("size") ?? ""),
       idea: String(fd.get("idea") ?? ""),
+      website: String(fd.get("website") ?? ""),
+      fillMs: guard.fillMs(),
     };
 
     try {
@@ -396,16 +403,17 @@ function Booking() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error || "Request failed. Please try again.");
+        setError(data.error || "Your form couldn't be sent. Check your connection and try again, or call or text (442) 677-3344.");
         setStatus("error");
         return;
       }
       form.reset();
+      guard.restart();
       setStatus("success");
     } catch {
-      setError("Network error. Please try again.");
+      setError("Your form couldn't be sent. Check your connection and try again, or call or text (442) 677-3344.");
       setStatus("error");
     }
   }
@@ -442,7 +450,7 @@ function Booking() {
 
         <form
           onSubmit={onSubmit}
-          className="border-2 border-blood bg-paper p-6 text-ink md:col-span-6 md:p-8"
+          className="relative border-2 border-blood bg-paper p-6 text-ink md:col-span-6 md:p-8"
         >
           <div className="mb-6 flex items-center justify-between">
             <span className="font-display text-2xl">Request Form</span>
@@ -467,6 +475,7 @@ function Booking() {
             </div>
           ) : (
             <>
+              <HoneypotField />
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Field name="name" label="Name" placeholder="Your name" required />
                 <Field name="phone" label="Phone" placeholder="(000) 000-0000" required />

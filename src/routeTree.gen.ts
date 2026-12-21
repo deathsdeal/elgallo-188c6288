@@ -9,24 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiPublicConsentRouteImport } from './routes/api/public/consent'
+import { Route as ConsentRouteImport } from './routes/consent'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ApiPublicBookingRouteImport } from './routes/api/public/booking'
+import { Route as ApiPublicConsentRouteImport } from './routes/api/public/consent'
 
-const ConsentRoute = ConsentRouteImport.update({
-  id: '/consent',
-  path: '/consent',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicConsentRoute = ApiPublicConsentRouteImport.update({
-  id: '/api/public/consent',
-  path: '/api/public/consent',
+const ConsentRoute = ConsentRouteImport.update({
+  id: '/consent',
+  path: '/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicBookingRoute = ApiPublicBookingRouteImport.update({
@@ -34,16 +35,23 @@ const ApiPublicBookingRoute = ApiPublicBookingRouteImport.update({
   path: '/api/public/booking',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicConsentRoute = ApiPublicConsentRouteImport.update({
+  id: '/api/public/consent',
+  path: '/api/public/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/consent': typeof ConsentRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/public/booking': typeof ApiPublicBookingRoute
   '/api/public/consent': typeof ApiPublicConsentRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/consent': typeof ConsentRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/public/booking': typeof ApiPublicBookingRoute
   '/api/public/consent': typeof ApiPublicConsentRoute
 }
@@ -51,18 +59,30 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/consent': typeof ConsentRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/api/public/booking': typeof ApiPublicBookingRoute
   '/api/public/consent': typeof ApiPublicConsentRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/consent' | '/api/public/booking' | '/api/public/consent'
+  fullPaths:
+    | '/'
+    | '/consent'
+    | '/sitemap.xml'
+    | '/api/public/booking'
+    | '/api/public/consent'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/consent' | '/api/public/booking' | '/api/public/consent'
+  to:
+    | '/'
+    | '/consent'
+    | '/sitemap.xml'
+    | '/api/public/booking'
+    | '/api/public/consent'
   id:
     | '__root__'
     | '/'
     | '/consent'
+    | '/sitemap.xml'
     | '/api/public/booking'
     | '/api/public/consent'
   fileRoutesById: FileRoutesById
@@ -70,19 +90,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConsentRoute: typeof ConsentRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPublicBookingRoute: typeof ApiPublicBookingRoute
   ApiPublicConsentRoute: typeof ApiPublicConsentRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/consent': {
-      id: '/consent'
-      path: '/consent'
-      fullPath: '/consent'
-      preLoaderRoute: typeof ConsentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -90,11 +104,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/consent': {
-      id: '/api/public/consent'
-      path: '/api/public/consent'
-      fullPath: '/api/public/consent'
-      preLoaderRoute: typeof ApiPublicConsentRouteImport
+    '/consent': {
+      id: '/consent'
+      path: '/consent'
+      fullPath: '/consent'
+      preLoaderRoute: typeof ConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/booking': {
@@ -104,15 +125,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBookingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/consent': {
+      id: '/api/public/consent'
+      path: '/api/public/consent'
+      fullPath: '/api/public/consent'
+      preLoaderRoute: typeof ApiPublicConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConsentRoute: ConsentRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPublicBookingRoute: ApiPublicBookingRoute,
   ApiPublicConsentRoute: ApiPublicConsentRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
