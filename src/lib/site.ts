@@ -24,5 +24,15 @@ export const OPENING_HOURS = {
  */
 export const SHOP_LOCATION: { town: string; state: string } | null = null;
 
+/**
+ * Web3Forms access key for the booking and consent forms. Web3Forms emails each
+ * submission to the inbox the key was created for. The key is meant to be public.
+ * While it is empty the forms show the call-or-text message instead of sending.
+ * Get a key at https://web3forms.com (enter the inbox address; the key is emailed).
+ */
+// Currently the WY Tactical Tech key, which delivers to info@wytacticaltech.com.
+// Swap in a key created for tattoo@wytacticaltech.com to route forms there.
+export const WEB3FORMS_KEY = "7a6d4eb2-f6f0-4d65-9f60-4e74812744e5";
+
 /** Turn a site path or bundled asset path into a full URL. */
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).href;

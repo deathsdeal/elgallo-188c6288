@@ -3,6 +3,21 @@ import { useEffect, useState } from "react";
 import { Divider } from "@/components/el-gallo-ornaments";
 import { HoneypotField, useFormGuard } from "@/components/form-guard";
 import { absoluteUrl } from "@/lib/site";
+import { SITE_VERSION } from "@/lib/version";
+import { SEND_FAILED, sendForm } from "@/lib/web3forms";
+
+/** The acknowledgment boxes, in the order they appear on the form. */
+const ACKNOWLEDGMENTS = [
+  "ackAge",
+  "ackSober",
+  "ackNotPregnant",
+  "ackNoConditions",
+  "ackAftercare",
+  "ackPermanent",
+  "ackHealing",
+  "ackPhotos",
+  "ackRelease",
+] as const;
 
 export const Route = createFileRoute("/consent")({
   head: () => ({
@@ -47,44 +62,50 @@ function ConsentPage() {
     e.preventDefault();
     setStatus("submitting");
     setError("");
-    const fd = new FormData(e.currentTarget);
-    const payload: Record<string, unknown> = {};
-    fd.forEach((v, k) => {
-      if (typeof v === "string") payload[k] = v;
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const get = (key: string) => String(fd.get(key) ?? "").trim();
+    const fullName = get("fullName");
+    const cityLine = [get("city"), get("state"), get("zip")].filter(Boolean).join(" ");
+    const emergency = [get("emergencyName"), get("emergencyPhone")].filter(Boolean).join(" — ");
+
+    const fields: Record<string, string> = {
+      "Full legal name": fullName,
+      "Date of birth": get("dateOfBirth"),
+      Email: get("email"),
+      Phone: get("phone") || "—",
+      Address: get("address") || "—",
+      "City / State / Zip": cityLine || "—",
+      "Emergency contact": emergency || "—",
+      Artist: get("artist") || "El Gallo",
+      Placement: get("tattooLocation") || "—",
+      Description: get("tattooDescription") || "—",
+      "Medical conditions / medications": get("medicalConditions") || "—",
+    };
+    // Record each statement exactly as the client saw it on the page.
+    ACKNOWLEDGMENTS.forEach((key, i) => {
+      const box = form.querySelector<HTMLInputElement>(`input[name="${key}"]`);
+      const text = box?.closest("label")?.textContent?.replace(/\s+/g, " ").trim() ?? key;
+      fields[`Acknowledgment ${i + 1}`] = `${box?.checked ? "☑ YES" : "☐ NO"} — ${text}`;
     });
-    // Convert checkbox presence to booleans
-    const ackKeys = [
-      "ackAge",
-      "ackSober",
-      "ackNotPregnant",
-      "ackNoConditions",
-      "ackAftercare",
-      "ackPermanent",
-      "ackHealing",
-      "ackPhotos",
-      "ackRelease",
-    ];
-    ackKeys.forEach((k) => {
-      payload[k] = fd.get(k) === "on";
-    });
-    payload.fillMs = guard.fillMs();
+    fields["Typed signature"] = get("signature");
+    fields["Date signed"] = get("signedDate");
+    fields["Signature notice"] =
+      "Signed electronically on elgallotattoo.com. The client agreed that the typed signature is the legal equivalent of a handwritten signature.";
 
     try {
-      const res = await fetch("/api/public/consent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !data.ok) {
-        setError(data.error || "Your form couldn't be sent. Check your connection and try again, or call or text (442) 677-3344.");
-        setStatus("error");
-        return;
+      if (!guard.looksAutomated(form)) {
+        await sendForm({
+          subject: `Tattoo Consent — ${fullName}`,
+          fromName: "El Gallo Consent",
+          replyTo: get("email"),
+          fields,
+        });
       }
       setStatus("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
-      setError("Your form couldn't be sent. Check your connection and try again, or call or text (442) 677-3344.");
+      setError(SEND_FAILED);
       setStatus("error");
     }
   }
@@ -248,6 +269,9 @@ function ConsentPage() {
             </div>
           </form>
         </div>
+        <p className="mt-8 text-center font-sans text-[10px] tracking-[0.2em] text-ink/50">
+          {SITE_VERSION}
+        </p>
       </div>
     </main>
   );
