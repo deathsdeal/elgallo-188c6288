@@ -62,10 +62,10 @@
 :root {
   --radius: 0.25rem;
   /* Paper */
-  --paper: oklch(0.955 0.018 85);        /* warm cream */
-  --paper-deep: oklch(0.905 0.028 82);   /* aged cream */
-  --ink: oklch(0.16 0.02 45);            /* deep ink black-brown */
-  --blood: oklch(0.485 0.185 27);        /* traditional red */
+  --paper: oklch(0.955 0.018 85); /* warm cream */
+  --paper-deep: oklch(0.905 0.028 82); /* aged cream */
+  --ink: oklch(0.16 0.02 45); /* deep ink black-brown */
+  --blood: oklch(0.485 0.185 27); /* traditional red */
   --blood-deep: oklch(0.38 0.16 26);
 
   --background: var(--paper);
@@ -150,11 +150,18 @@
     background-image:
       radial-gradient(oklch(0.16 0.02 45 / 0.06) 1px, transparent 1px),
       radial-gradient(oklch(0.16 0.02 45 / 0.04) 1px, transparent 1px);
-    background-size: 3px 3px, 7px 7px;
-    background-position: 0 0, 1px 2px;
+    background-size:
+      3px 3px,
+      7px 7px;
+    background-position:
+      0 0,
+      1px 2px;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-display);
     letter-spacing: -0.01em;
   }
@@ -165,4 +172,220 @@
   border: 2px solid var(--blood);
   outline: 1px solid var(--blood);
   outline-offset: 4px;
+}
+
+/* ───────────── Polish layer: motion, focus, buttons, ornaments ───────────── */
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  ::selection {
+    background: var(--blood);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--blood);
+    outline-offset: 3px;
+  }
+
+  .on-ink :focus-visible {
+    outline-color: var(--paper);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    border: 2px solid var(--blood);
+    border-radius: 2px;
+    padding: 0.85rem 1.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    line-height: 1;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .btn-solid {
+    background: var(--blood);
+    color: var(--paper);
+    box-shadow: 4px 4px 0 0 var(--ink);
+  }
+
+  .btn-solid:hover {
+    background: var(--blood-deep);
+    border-color: var(--blood-deep);
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 var(--ink);
+  }
+
+  .on-ink .btn-solid {
+    box-shadow: none;
+  }
+
+  .on-ink .btn-solid:hover {
+    transform: none;
+  }
+
+  .btn-outline {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .btn-outline:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .btn-sm {
+    padding: 0.65rem 1.1rem;
+    font-size: 0.6875rem;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  /* Small caps label used above headings and on form fields */
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--blood);
+  }
+
+  .kicker::before {
+    content: "";
+    height: 1px;
+    width: 2.5rem;
+    background: var(--blood);
+  }
+
+  .input {
+    width: 100%;
+    border: 2px solid oklch(0.16 0.02 45 / 0.8);
+    background: var(--paper-deep);
+    padding: 0.7rem 0.85rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    color: var(--ink);
+    outline: none;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .input::placeholder {
+    color: oklch(0.16 0.02 45 / 0.4);
+  }
+
+  .input:focus {
+    border-color: var(--blood);
+    box-shadow: 3px 3px 0 0 var(--blood);
+  }
+
+  /* Rays behind the hero poster, like an old flash-sheet sunburst */
+  .sunburst {
+    background: repeating-conic-gradient(
+      from 0deg,
+      oklch(0.485 0.185 27 / 0.13) 0deg 5deg,
+      transparent 5deg 10deg
+    );
+    mask-image: radial-gradient(closest-side, #000 25%, transparent 100%);
+  }
+
+  /* Scrolling strip of slogans */
+  .marquee {
+    display: flex;
+    width: max-content;
+  }
+
+  .lightbox::backdrop {
+    background: oklch(0.1 0.02 45 / 0.92);
+  }
+}
+
+@keyframes marquee-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes sunburst-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+@keyframes poster-in {
+  from {
+    opacity: 0;
+    transform: rotate(-7deg) translateY(30px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee {
+    animation: marquee-slide 38s linear infinite;
+  }
+
+  .marquee-wrap:hover .marquee {
+    animation-play-state: paused;
+  }
+
+  .sunburst {
+    animation: sunburst-spin 160s linear infinite;
+  }
+
+  /* Staggered entrance for the hero: set --d on each piece */
+  .rise {
+    animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+
+  .poster-in {
+    animation: poster-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+  }
+
+  /* Sections ease in as they scroll into view. Browsers without scroll-driven
+     animation support simply show them, so nothing is ever left hidden. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 32%;
+    }
+  }
 }

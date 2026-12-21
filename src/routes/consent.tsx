@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Divider } from "@/components/el-gallo-ornaments";
 import { HoneypotField, useFormGuard } from "@/components/form-guard";
 import { absoluteUrl } from "@/lib/site";
-import { SITE_VERSION } from "@/lib/version";
+import { MobileActionBar, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { SEND_FAILED, sendForm } from "@/lib/web3forms";
 
 /** The acknowledgment boxes, in the order they appear on the form. */
@@ -112,12 +112,14 @@ function ConsentPage() {
 
   if (status === "success") {
     return (
-      <main className="min-h-screen text-ink">
-        <div className="mx-auto max-w-2xl px-6 py-24 text-center">
+      <div className="min-h-screen text-ink">
+        <SiteHeader />
+        <main id="main" className="mx-auto max-w-2xl px-6 py-24 text-center">
           <h1 className="font-display text-5xl text-blood">Consent Received</h1>
           <Divider className="my-8" />
           <p className="font-sans text-lg">
-            Thanks — your signed consent form has been sent to the shop. We'll see you at your appointment. If anything changes, reach out directly.
+            Thanks — your signed consent form has been sent to the shop. We'll see you at your
+            appointment. If anything changes, reach out directly.
           </p>
           <a
             href="/"
@@ -125,155 +127,164 @@ function ConsentPage() {
           >
             Back to Home
           </a>
-        </div>
-      </main>
+        </main>
+        <SiteFooter />
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen text-ink">
-      <header className="border-b-2 border-blood/70">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <a href="/" className="font-display text-2xl">
-            El <span className="text-blood italic">Gallo</span>
-          </a>
-          <a
-            href="/"
-            className="font-sans text-xs uppercase tracking-[0.2em] hover:text-blood"
-          >
-            ← Home
-          </a>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
-        <div className="relative border-2 sm:border-4 border-double border-blood/80 p-5 sm:p-8 md:p-12">
-          <div className="text-center">
-            <p className="font-sans text-xs uppercase tracking-[0.3em] text-blood">
-              Tattoos By El Gallo
-            </p>
-            <h1 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl">
-              Consent & Release Form
-            </h1>
-            <Divider className="my-6" />
-            <p className="mx-auto max-w-xl font-sans text-sm text-ink/80">
-              Please complete this form before your appointment. All fields marked with an asterisk are required.
-            </p>
-          </div>
-
-          <form onSubmit={onSubmit} className="relative mt-10 space-y-10 font-sans">
-            <HoneypotField />
-            <Section title="Client Information">
-              <Field label="Full Legal Name *" name="fullName" required />
-              <Row>
-                <Field label="Date of Birth *" name="dateOfBirth" type="date" required />
-                <Field label="Phone" name="phone" type="tel" />
-              </Row>
-              <Field label="Email *" name="email" type="email" required />
-              <Field label="Street Address" name="address" />
-              <Row>
-                <Field label="City" name="city" />
-                <Field label="State" name="state" />
-                <Field label="Zip" name="zip" />
-              </Row>
-              <Row>
-                <Field label="Emergency Contact Name" name="emergencyName" />
-                <Field label="Emergency Contact Phone" name="emergencyPhone" type="tel" />
-              </Row>
-            </Section>
-
-            <Section title="Tattoo Details">
-              <Field label="Artist" name="artist" defaultValue="El Gallo" />
-              <Field label="Placement on Body" name="tattooLocation" placeholder="e.g. right forearm" />
-              <TextArea
-                label="Description of Design"
-                name="tattooDescription"
-                placeholder="What are we tattooing today?"
-              />
-              <TextArea
-                label="Medical Conditions, Allergies, or Medications"
-                name="medicalConditions"
-                placeholder="List anything relevant — diabetes, blood thinners, allergies to latex/ink, etc."
-              />
-            </Section>
-
-            <Section title="Acknowledgments & Release">
-              <p className="text-sm text-ink/70">
-                Read each statement carefully. Check the box to confirm.
+    <div className="min-h-screen text-ink">
+      <SiteHeader />
+      <main id="main">
+        <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+          <div className="relative border-2 sm:border-4 border-double border-blood/80 p-5 sm:p-8 md:p-12">
+            <div className="text-center">
+              <p className="font-sans text-xs uppercase tracking-[0.3em] text-blood">
+                Tattoos By El Gallo
               </p>
-              <div className="space-y-3">
-                <Check name="ackAge" required>
-                  I am at least <strong>18 years of age</strong> and can provide valid government-issued photo identification upon request.
-                </Check>
-                <Check name="ackSober" required>
-                  I am <strong>not under the influence</strong> of alcohol, drugs, or any impairing substance.
-                </Check>
-                <Check name="ackNotPregnant" required>
-                  I am <strong>not pregnant or nursing</strong>.
-                </Check>
-                <Check name="ackNoConditions" required>
-                  I do not have any medical condition (including but not limited to hemophilia, heart condition, diabetes, hepatitis, HIV, or skin disorder) that would prevent me from safely being tattooed, or I have disclosed such conditions above.
-                </Check>
-                <Check name="ackAftercare" required>
-                  I have received and understand the <strong>aftercare instructions</strong>, and I accept full responsibility for the care of my tattoo after leaving the studio.
-                </Check>
-                <Check name="ackPermanent" required>
-                  I understand that a tattoo is a <strong>permanent modification</strong> of my skin, and that removal, if desired later, may be costly, painful, and imperfect.
-                </Check>
-                <Check name="ackHealing" required>
-                  I understand that <strong>healing varies</strong> by individual and that the final appearance of my tattoo — including color saturation, line clarity, and touch-up needs — is not guaranteed.
-                </Check>
-                <Check name="ackPhotos">
-                  I <strong>consent to photographs</strong> of my tattoo being used for portfolio, social media, and promotional purposes. (Optional)
-                </Check>
-                <Check name="ackRelease" required>
-                  I hereby <strong>release, discharge, and hold harmless</strong> the artist, El Gallo, and the studio, its owners, employees, and agents from any and all claims, liabilities, damages, or causes of action arising from or related to this tattoo procedure.
-                </Check>
-              </div>
-            </Section>
-
-            <Section title="Signature">
-              <p className="text-sm text-ink/70">
-                By typing your full name below, you are signing this document electronically and agreeing that your electronic signature is the legal equivalent of a handwritten signature.
-              </p>
-              <Row>
-                <Field label="Typed Signature *" name="signature" required placeholder="Type your full legal name" />
-                <Field
-                  key={today || "date"}
-                  label="Date *"
-                  name="signedDate"
-                  type="date"
-                  required
-                  defaultValue={today}
-                />
-              </Row>
-            </Section>
-
-            {status === "error" && (
-              <p className="border-2 border-blood bg-blood/5 p-4 text-sm text-blood">
-                {error}
-              </p>
-            )}
-
-            <div className="flex flex-col items-center gap-4 border-t-2 border-ink/20 pt-8">
-              <button
-                type="submit"
-                disabled={status === "submitting"}
-                className="border-2 border-blood bg-blood px-10 py-4 font-sans text-sm uppercase tracking-[0.25em] text-cream transition hover:bg-ink hover:border-ink disabled:opacity-60"
-              >
-                {status === "submitting" ? "Sending…" : "Submit Consent Form"}
-              </button>
-              <p className="text-xs text-ink/60">
-                A copy will be emailed directly to the shop.
+              <h1 className="mt-3 font-display text-3xl sm:text-4xl md:text-5xl">
+                Consent & Release Form
+              </h1>
+              <Divider className="my-6" />
+              <p className="mx-auto max-w-xl font-sans text-sm text-ink/80">
+                Please complete this form before your appointment. All fields marked with an
+                asterisk are required.
               </p>
             </div>
-          </form>
+
+            <form onSubmit={onSubmit} className="relative mt-10 space-y-10 font-sans">
+              <HoneypotField />
+              <Section title="Client Information">
+                <Field label="Full Legal Name *" name="fullName" required />
+                <Row>
+                  <Field label="Date of Birth *" name="dateOfBirth" type="date" required />
+                  <Field label="Phone" name="phone" type="tel" />
+                </Row>
+                <Field label="Email *" name="email" type="email" required />
+                <Field label="Street Address" name="address" />
+                <Row>
+                  <Field label="City" name="city" />
+                  <Field label="State" name="state" />
+                  <Field label="Zip" name="zip" />
+                </Row>
+                <Row>
+                  <Field label="Emergency Contact Name" name="emergencyName" />
+                  <Field label="Emergency Contact Phone" name="emergencyPhone" type="tel" />
+                </Row>
+              </Section>
+
+              <Section title="Tattoo Details">
+                <Field label="Artist" name="artist" defaultValue="El Gallo" />
+                <Field
+                  label="Placement on Body"
+                  name="tattooLocation"
+                  placeholder="e.g. right forearm"
+                />
+                <TextArea
+                  label="Description of Design"
+                  name="tattooDescription"
+                  placeholder="What are we tattooing today?"
+                />
+                <TextArea
+                  label="Medical Conditions, Allergies, or Medications"
+                  name="medicalConditions"
+                  placeholder="List anything relevant — diabetes, blood thinners, allergies to latex/ink, etc."
+                />
+              </Section>
+
+              <Section title="Acknowledgments & Release">
+                <p className="text-sm text-ink/70">
+                  Read each statement carefully. Check the box to confirm.
+                </p>
+                <div className="space-y-3">
+                  <Check name="ackAge" required>
+                    I am at least <strong>18 years of age</strong> and can provide valid
+                    government-issued photo identification upon request.
+                  </Check>
+                  <Check name="ackSober" required>
+                    I am <strong>not under the influence</strong> of alcohol, drugs, or any
+                    impairing substance.
+                  </Check>
+                  <Check name="ackNotPregnant" required>
+                    I am <strong>not pregnant or nursing</strong>.
+                  </Check>
+                  <Check name="ackNoConditions" required>
+                    I do not have any medical condition (including but not limited to hemophilia,
+                    heart condition, diabetes, hepatitis, HIV, or skin disorder) that would prevent
+                    me from safely being tattooed, or I have disclosed such conditions above.
+                  </Check>
+                  <Check name="ackAftercare" required>
+                    I have received and understand the <strong>aftercare instructions</strong>, and
+                    I accept full responsibility for the care of my tattoo after leaving the studio.
+                  </Check>
+                  <Check name="ackPermanent" required>
+                    I understand that a tattoo is a <strong>permanent modification</strong> of my
+                    skin, and that removal, if desired later, may be costly, painful, and imperfect.
+                  </Check>
+                  <Check name="ackHealing" required>
+                    I understand that <strong>healing varies</strong> by individual and that the
+                    final appearance of my tattoo — including color saturation, line clarity, and
+                    touch-up needs — is not guaranteed.
+                  </Check>
+                  <Check name="ackPhotos">
+                    I <strong>consent to photographs</strong> of my tattoo being used for portfolio,
+                    social media, and promotional purposes. (Optional)
+                  </Check>
+                  <Check name="ackRelease" required>
+                    I hereby <strong>release, discharge, and hold harmless</strong> the artist, El
+                    Gallo, and the studio, its owners, employees, and agents from any and all
+                    claims, liabilities, damages, or causes of action arising from or related to
+                    this tattoo procedure.
+                  </Check>
+                </div>
+              </Section>
+
+              <Section title="Signature">
+                <p className="text-sm text-ink/70">
+                  By typing your full name below, you are signing this document electronically and
+                  agreeing that your electronic signature is the legal equivalent of a handwritten
+                  signature.
+                </p>
+                <Row>
+                  <Field
+                    label="Typed Signature *"
+                    name="signature"
+                    required
+                    placeholder="Type your full legal name"
+                  />
+                  <Field
+                    key={today || "date"}
+                    label="Date *"
+                    name="signedDate"
+                    type="date"
+                    required
+                    defaultValue={today}
+                  />
+                </Row>
+              </Section>
+
+              {status === "error" && (
+                <p className="border-2 border-blood bg-blood/5 p-4 text-sm text-blood">{error}</p>
+              )}
+
+              <div className="flex flex-col items-center gap-4 border-t-2 border-ink/20 pt-8">
+                <button
+                  type="submit"
+                  disabled={status === "submitting"}
+                  className="border-2 border-blood bg-blood px-10 py-4 font-sans text-sm uppercase tracking-[0.25em] text-cream transition hover:bg-ink hover:border-ink disabled:opacity-60"
+                >
+                  {status === "submitting" ? "Sending…" : "Submit Consent Form"}
+                </button>
+                <p className="text-xs text-ink/60">A copy will be emailed directly to the shop.</p>
+              </div>
+            </form>
+          </div>
         </div>
-        <p className="mt-8 text-center font-sans text-[10px] tracking-[0.2em] text-ink/50">
-          {SITE_VERSION}
-        </p>
-      </div>
-    </main>
+      </main>
+      <SiteFooter />
+      <MobileActionBar />
+    </div>
   );
 }
 
@@ -307,9 +318,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs uppercase tracking-[0.18em] text-ink/70">
-        {label}
-      </span>
+      <span className="mb-1 block text-xs uppercase tracking-[0.18em] text-ink/70">{label}</span>
       <input
         name={name}
         type={type}
@@ -333,9 +342,7 @@ function TextArea({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs uppercase tracking-[0.18em] text-ink/70">
-        {label}
-      </span>
+      <span className="mb-1 block text-xs uppercase tracking-[0.18em] text-ink/70">{label}</span>
       <textarea
         name={name}
         placeholder={placeholder}
